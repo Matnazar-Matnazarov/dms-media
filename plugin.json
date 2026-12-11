@@ -1,0 +1,15 @@
+{
+    "id": "dmsMedia",
+    "name": "Now Playing",
+    "description": "Desktop media card for any MPRIS player: cover art, scrolling title, transport, seekbar, shuffle and repeat, scroll for volume. Hides itself when nothing plays.",
+    "version": "1.0.0",
+    "author": "Matnazar Matnazarov",
+    "license": "MIT",
+    "icon": "music_note",
+    "type": "desktop",
+    "capabilities": ["desktop-widget", "media-player", "mpris"],
+    "component": "./NowPlaying.qml",
+    "settings": "./NowPlayingSettings.qml",
+    "requires_dms": ">=2.0.0",
+    "permissions": ["settings_read", "settings_write"]
+}
