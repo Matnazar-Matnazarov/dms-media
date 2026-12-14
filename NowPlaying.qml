@@ -128,7 +128,10 @@ DesktopPluginComponent {
                         font.weight: Font.Bold
                         color: Theme.surfaceText
                         x: 0
+                        // A new track starts from the beginning of its own title.
+                        onTextChanged: { x = 0; if (scroll.running) scroll.restart(); }
                         SequentialAnimation on x {
+                            id: scroll
                             running: titleBox.overflow && root.playing && root.visibleNow && root.motionOk
                             loops: Animation.Infinite
                             PauseAnimation { duration: 2500 }
