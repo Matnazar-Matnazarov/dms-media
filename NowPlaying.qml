@@ -99,7 +99,8 @@ DesktopPluginComponent {
 
             MediaArtwork {
                 id: cover
-                width: Math.min(content.height, content.width * 0.42)
+                // The cover gives way so that all five transport buttons stay inside the card.
+                width: Math.max(64, Math.min(content.height, content.width * 0.42, content.width - content.spacing - controls.implicitWidth))
                 height: width
                 anchors.verticalCenter: parent.verticalCenter
                 cornerRadius: Theme.cornerRadiusS
@@ -153,6 +154,7 @@ DesktopPluginComponent {
                 }
 
                 Row {
+                    id: controls
                     spacing: Theme.spacingXS
                     topPadding: Theme.spacingXS
 
