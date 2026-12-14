@@ -66,12 +66,19 @@ DesktopPluginComponent {
             visible: root.backdrop > 0 && root.hasMedia
         }
 
-        // Scroll over the card to change the player's volume.
+        // Scroll over the card to change the player's volume: 5% per wheel notch (120 units).
+        // Touchpads send many small deltas, and sideways scrolling sends none vertically,
+        // so the distance is added up instead of counting events.
         WheelHandler {
+            property real travelled: 0
             enabled: root.scrollVolume && !!root.player?.volumeSupported
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             onWheel: event => {
-                const step = event.angleDelta.y > 0 ? 0.05 : -0.05;
-                root.player.volume = Math.max(0, Math.min(1, root.player.volume + step));
+                travelled += event.angleDelta.y;
+                const notches = Math.trunc(travelled / 120);
+                if (!notches) return;
+                travelled -= notches * 120;
+                root.player.volume = Math.max(0, Math.min(1, root.player.volume + notches * 0.05));
             }
         }
 
