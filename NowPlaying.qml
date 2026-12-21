@@ -115,13 +115,19 @@ DesktopPluginComponent {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Theme.spacingXS
 
-                // Long titles scroll slowly instead of being cut off; short ones stay put.
+                // Long titles scroll twice when a track starts or the card is hovered,
+                // then rest: a desktop widget behind windows would otherwise keep the
+                // shell redrawing every frame for as long as the music plays.
                 Item {
                     id: titleBox
                     width: parent.width
                     height: titleText.implicitHeight
                     clip: true
                     readonly property bool overflow: titleText.implicitWidth > width
+                    readonly property bool canScroll: overflow && root.playing && root.visibleNow && root.motionOk
+                    onCanScrollChanged: kick()
+                    function kick() { if (canScroll) scroll.restart(); else scroll.stop(); }
+                    HoverHandler { onHoveredChanged: if (hovered && !scroll.running) titleBox.kick() }
                     StyledText {
                         id: titleText
                         text: MprisController.stableTitle || "Unknown track"
@@ -130,11 +136,11 @@ DesktopPluginComponent {
                         color: Theme.surfaceText
                         x: 0
                         // A new track starts from the beginning of its own title.
-                        onTextChanged: { x = 0; if (scroll.running) scroll.restart(); }
+                        onTextChanged: { x = 0; titleBox.kick(); }
                         SequentialAnimation on x {
                             id: scroll
-                            running: titleBox.overflow && root.playing && root.visibleNow && root.motionOk
-                            loops: Animation.Infinite
+                            running: false
+                            loops: 2
                             PauseAnimation { duration: 2500 }
                             NumberAnimation { to: titleBox.width - titleText.implicitWidth - 8; duration: Math.max(1500, (titleText.implicitWidth - titleBox.width) * 28); easing.type: Easing.InOutSine }
                             PauseAnimation { duration: 1500 }
